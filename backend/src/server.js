@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,10 +15,9 @@ const PORT = process.env.PORT || 5000;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const uploadDirectory = path.resolve(
-  here,
-  "../uploads"
-);
+const uploadDirectory = process.env.VERCEL
+  ? path.join(os.tmpdir(), "closure360-uploads")
+  : path.resolve(here, "../uploads");
 
 // ==========================================
 // MIDDLEWARE
@@ -98,11 +98,15 @@ app.use((error, req, res, next) => {
 // START SERVER
 // ==========================================
 
-app.listen(PORT, () => {
-  console.log("-----------------------------------");
-  console.log("       CLOSURE360 BACKEND");
-  console.log("-----------------------------------");
-  console.log(`Server: http://localhost:${PORT}`);
-  console.log(`Health: http://localhost:${PORT}/api/health`);
-  console.log("-----------------------------------");
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log("-----------------------------------");
+    console.log("       CLOSURE360 BACKEND");
+    console.log("-----------------------------------");
+    console.log(`Server: http://localhost:${PORT}`);
+    console.log(`Health: http://localhost:${PORT}/api/health`);
+    console.log("-----------------------------------");
+  });
+}
+
+export default app;
