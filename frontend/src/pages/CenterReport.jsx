@@ -22,7 +22,7 @@ import {
   Layers
 } from "lucide-react";
 
-import { EXCEL_API as API } from "../services/api.js";
+import { apiFetch, EXCEL_API as API } from "../services/api.js";
 
 const CATEGORIES = [
   { key: "B2C COD", label: "B2C COD", color: "#6366f1" },
@@ -139,7 +139,7 @@ export default function CenterReport({ datasetId }) {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API}/${datasetId}/director-report`
       );
 
@@ -269,7 +269,7 @@ export default function CenterReport({ datasetId }) {
           category: categoryKey,
           todayOnly: "true"
         });
-        const response = await fetch(`${API}/${datasetId}/rows?${params.toString()}`);
+        const response = await apiFetch(`${API}/${datasetId}/rows?${params.toString()}`);
         const result = await response.json();
         if (!response.ok || !result.success) {
           throw new Error(result.message || `Unable to fetch AWBs for ${centerName}.`);

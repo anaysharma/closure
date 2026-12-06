@@ -20,7 +20,11 @@ import {
   X
 } from "lucide-react";
 
-import { EXCEL_API as API_BASE } from "../services/api.js";
+import {
+  apiFetch,
+  EXCEL_API as API_BASE,
+  processSnapshotInWorker
+} from "../services/api.js";
 const CATEGORY_ORDER = ["B2C COD", "B2C PREPAID", "B2B", "HEAVY"];
 
 const CATEGORY_META = {
@@ -110,7 +114,7 @@ export default function LiveClosure({ datasetId, dataset }) {
 
     setLoading(true);
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_BASE}/${encodeURIComponent(activeDatasetId)}/snapshot`
       );
       const data = await response.json();
@@ -147,18 +151,7 @@ export default function LiveClosure({ datasetId, dataset }) {
     setSuccess("");
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch(
-        `${API_BASE}/${encodeURIComponent(activeDatasetId)}/snapshot`,
-        { method: "POST", body: formData }
-      );
-      const data = await response.json();
-
-      if (!response.ok || data.success === false) {
-        throw new Error(data.message || "Snapshot upload failed.");
-      }
+      const data = await processSnapshotInWorker(activeDatasetId, file);
 
       setSnapshot({ ...data, available: true });
       setSearch("");
@@ -248,11 +241,11 @@ export default function LiveClosure({ datasetId, dataset }) {
         category,
         statuses: selectedExportStatuses.join(",")
       });
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_BASE}/${encodeURIComponent(activeDatasetId)}/snapshot/export?${params}`
       );
       if (!response.ok) {
-        let message = "Snapshot export API is not available in backend.";
+        let message = "Snapshot export failed.";
         try { const data = await response.json(); message = data.message || message; } catch {}
         throw new Error(message);
       }

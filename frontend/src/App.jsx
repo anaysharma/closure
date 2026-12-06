@@ -12,9 +12,10 @@ import CenterReport from './pages/CenterReport.jsx';
 import ShipmentDetails from './pages/ShipmentDetails.jsx';
 import TantraMantra from './pages/TantraMantra.jsx';
 import LiveClosure from './pages/LiveClosure.jsx';
+import { apiFetch, EXCEL_API as API } from './services/api.js';
+import { deleteDatasetById } from './engine/idbStore.js';
 
 const STORAGE_KEY = 'closure360-active-dataset-v1';
-const API = '/api/excel';
 
 const pages = {
   overview: Overview,
@@ -62,7 +63,7 @@ export default function App() {
       }
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API}/${dataset.datasetId}/hierarchy`
         );
 
@@ -149,7 +150,12 @@ export default function App() {
 
     if (!confirmed) return;
 
+    const currentId = dataset?.datasetId;
     localStorage.removeItem(STORAGE_KEY);
+
+    if (currentId) {
+      deleteDatasetById(currentId).catch(() => {});
+    }
 
     setDataset(null);
     setActive('overview');

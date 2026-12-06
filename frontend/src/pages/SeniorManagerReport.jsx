@@ -21,7 +21,7 @@ import {
   Copy
 } from "lucide-react";
 
-import { EXCEL_API as API } from "../services/api.js";
+import { apiFetch, EXCEL_API as API } from "../services/api.js";
 
 const CATEGORIES = [
   { key: "B2C COD", label: "B2C COD", color: "#6366f1" },
@@ -133,7 +133,7 @@ export default function SeniorManagerReport({ datasetId }) {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API}/${datasetId}/senior-manager-report`
       );
 

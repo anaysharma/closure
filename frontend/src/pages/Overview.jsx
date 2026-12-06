@@ -15,7 +15,7 @@ import {
   AlertCircle
 } from "lucide-react";
 
-import { EXCEL_API as API } from "../services/api.js";
+import { apiFetch, EXCEL_API as API } from "../services/api.js";
 
 const defaultMetrics = [
   {
@@ -106,7 +106,7 @@ export default function Overview({ datasetId, onNavigate }) {
       setError("");
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${API}/${datasetId}/summary?level=center&name=ALL`,
           { signal: controller.signal }
         );

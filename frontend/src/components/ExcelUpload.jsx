@@ -7,7 +7,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 
-import { EXCEL_API as API } from "../services/api.js";
+import { processExcelFileInWorker } from "../services/api.js";
 
 export default function ExcelUpload({ onUploaded }) {
   const inputRef = useRef(null);
@@ -15,6 +15,7 @@ export default function ExcelUpload({ onUploaded }) {
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState("Preparing workbook...");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -33,58 +34,37 @@ export default function ExcelUpload({ onUploaded }) {
     setFile(selectedFile);
   }
 
-  function uploadFile() {
+  async function uploadFile() {
     if (!file || busy) return;
 
     setBusy(true);
     setProgress(0);
+    setPhase("Starting background worker...");
     setError("");
     setSuccess("");
 
-    const formData = new FormData();
-    formData.append("file", file);
+    try {
+      const data = await processExcelFileInWorker(file, (info) => {
+        if (typeof info.percent === "number") {
+          setProgress(Math.max(0, Math.min(100, info.percent)));
+        }
+        if (info.phase) {
+          setPhase(info.phase);
+        }
+      });
 
-    const xhr = new XMLHttpRequest();
-
-    xhr.open("POST", `${API}/upload`);
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        setProgress(
-          Math.round((event.loaded / event.total) * 100)
-        );
-      }
-    };
-
-    xhr.onload = () => {
+      setProgress(100);
+      setPhase("Complete");
+      setSuccess("Workbook processed successfully.");
+      onUploaded({
+        ...data,
+        fileName: file.name
+      });
+    } catch (err) {
+      setError(err?.message || "Excel processing failed.");
+    } finally {
       setBusy(false);
-
-      let data = {};
-
-      try {
-        data = JSON.parse(xhr.responseText);
-      } catch {
-        setError("Invalid response received from server.");
-        return;
-      }
-
-      if (xhr.status >= 200 && xhr.status < 300 && data.success) {
-        setSuccess("Workbook processed successfully.");
-        onUploaded({
-          ...data,
-          fileName: file.name
-        });
-      } else {
-        setError(data.message || "Excel upload failed.");
-      }
-    };
-
-    xhr.onerror = () => {
-      setBusy(false);
-      setError("Backend connection failed. Check your server.");
-    };
-
-    xhr.send(formData);
+    }
   }
 
   return (
@@ -97,7 +77,7 @@ export default function ExcelUpload({ onUploaded }) {
         <div>
           <h2>Upload Excel Workbook</h2>
           <p>
-            Upload your operational workbook to start closure analysis.
+            Upload your operational workbook to process and analyze locally in your browser.
           </p>
         </div>
       </div>
@@ -119,7 +99,7 @@ export default function ExcelUpload({ onUploaded }) {
 
         <p>or click to browse files</p>
 
-        <span>Supported format: XLSX · Maximum size: 120 MB</span>
+        <span>Supported format: XLSX · Streamed locally via Service Worker</span>
 
         <input
           ref={inputRef}
@@ -157,11 +137,7 @@ export default function ExcelUpload({ onUploaded }) {
       {busy && (
         <div className="upload-progress">
           <div className="progress-info">
-            <span>
-              {progress === 100
-                ? "Processing workbook..."
-                : "Uploading workbook..."}
-            </span>
+            <span>{phase || "Processing workbook..."}</span>
 
             <strong>{progress}%</strong>
           </div>
@@ -174,7 +150,7 @@ export default function ExcelUpload({ onUploaded }) {
           </div>
 
           <small>
-            Please keep this page open while processing.
+            Streaming workbook in background worker. Please keep this tab open.
           </small>
         </div>
       )}
@@ -207,7 +183,7 @@ export default function ExcelUpload({ onUploaded }) {
         ) : (
           <>
             <Upload size={18} />
-            Upload & Analyze
+            Analyze Workbook
           </>
         )}
       </button>
