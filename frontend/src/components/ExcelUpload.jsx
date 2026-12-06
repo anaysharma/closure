@@ -7,7 +7,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 
-const API = "http://localhost:5000/api/excel";
+const API = "/api/excel";
 
 export default function ExcelUpload({ onUploaded }) {
   const inputRef = useRef(null);
