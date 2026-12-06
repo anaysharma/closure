@@ -15,7 +15,7 @@ import {
   AlertCircle
 } from "lucide-react";
 
-const API = "/api/excel";
+import { EXCEL_API as API } from "../services/api.js";
 
 const defaultMetrics = [
   {

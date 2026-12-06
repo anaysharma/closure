@@ -20,7 +20,7 @@ import {
   X
 } from "lucide-react";
 
-const API_BASE = "/api/excel";
+import { EXCEL_API as API_BASE } from "../services/api.js";
 const CATEGORY_ORDER = ["B2C COD", "B2C PREPAID", "B2B", "HEAVY"];
 
 const CATEGORY_META = {

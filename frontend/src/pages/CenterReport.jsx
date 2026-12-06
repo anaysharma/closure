@@ -22,7 +22,7 @@ import {
   Layers
 } from "lucide-react";
 
-const API = "/api/excel";
+import { EXCEL_API as API } from "../services/api.js";
 
 const CATEGORIES = [
   { key: "B2C COD", label: "B2C COD", color: "#6366f1" },
