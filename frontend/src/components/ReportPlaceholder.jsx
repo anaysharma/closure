@@ -1,0 +1,1 @@
+export default function ReportPlaceholder({title,description}){return <section className="panel"><small>REPORT MODULE</small><h2>{title}</h2><p>{description}</p><div className="notice">This module will connect to verified Excel aggregation APIs after the existing processing logic is migrated and tested.</div></section>}

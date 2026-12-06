@@ -1,0 +1,1 @@
+export async function apiRequest(path,options={}){const response=await fetch(`/api${path}`,options);const data=await response.json().catch(()=>({}));if(!response.ok||data.success===false)throw new Error(data.message||`Request failed (${response.status})`);return data;}

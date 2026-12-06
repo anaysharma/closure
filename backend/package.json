@@ -1,0 +1,16 @@
+{
+  "name": "closure360-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "latest",
+    "exceljs": "^4.4.0",
+    "express": "latest",
+    "multer": "latest"
+  }
+}
